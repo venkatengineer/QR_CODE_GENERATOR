@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEEE QR Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+    .form-container { background: #fff; padding: 20px; border-radius: 10px; width: 400px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 5px; }
+    button { padding: 10px 20px; background: #0073e6; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    #card { margin-top: 20px; padding: 20px; background: #fff; border-radius: 10px; text-align: center; }
+    img { max-width: 100px; border-radius: 50%; }
+    #qrcode { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>IEEE QR Code Generator</h2>
+    <form id="qrForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="text" id="regno" placeholder="IEEE Register Number" required>
+      <input type="text" id="designation" placeholder="Designation in Club" required>
+      <input type="text" id="department" placeholder="Department" required>
+      <input type="text" id="year" placeholder="Year of Study" required>
+      <input type="file" id="photo" accept="image/*" required>
+      <button type="submit">Generate QR Code</button>
+    </form>
+  </div>
+
+  <div id="card" style="display:none;">
+    <h3 id="cardName"></h3>
+    <p id="cardDesignation"></p>
+    <p id="cardDept"></p>
+    <p id="cardYear"></p>
+    <p id="cardRegno"></p>
+    <img id="cardPhoto" alt="Profile Photo">
+    <div id="qrcode"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script>
+    document.getElementById("qrForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let name = document.getElementById("name").value;
+      let regno = document.getElementById("regno").value;
+      let designation = document.getElementById("designation").value;
+      let department = document.getElementById("department").value;
+      let year = document.getElementById("year").value;
+      let photo = document.getElementById("photo").files[0];
+
+      // Card Preview
+      document.getElementById("cardName").textContent = name;
+      document.getElementById("cardDesignation").textContent = designation;
+      document.getElementById("cardDept").textContent = "Dept: " + department;
+      document.getElementById("cardYear").textContent = "Year: " + year;
+      document.getElementById("cardRegno").textContent = "Reg No: " + regno;
+
+      if (photo) {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById("cardPhoto").src = e.target.result;
+        }
+        reader.readAsDataURL(photo);
+      }
+
+      // Encode data into QR
+      let memberData = { name, regno, designation, department, year };
+      let qrData = JSON.stringify(memberData);
+
+      document.getElementById("qrcode").innerHTML = "";
+      QRCode.toCanvas(document.createElement("canvas"), qrData, function (err, canvas) {
+        if (err) console.error(err);
+        document.getElementById("qrcode").appendChild(canvas);
+      });
+
+      document.getElementById("card").style.display = "block";
+    });
+  </script>
+</body>
+</html>
